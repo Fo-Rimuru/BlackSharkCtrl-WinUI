@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net7.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <AssemblyName>BlackSharkCtrl.Showcase</AssemblyName>
+    <RootNamespace>BlackSharkCtrl.Showcase</RootNamespace>
+  </PropertyGroup>
+</Project>

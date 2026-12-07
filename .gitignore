@@ -1,0 +1,31 @@
+# 构建输出
+**/bin/
+**/obj/
+*.user
+*.suo
+*.cache
+.vs/
+.idea/
+
+# 安装器打包与分发产物
+**/payload.zip
+_payload/
+_dist/
+*.msix
+*.appx
+
+# 运行期日志与崩溃转储
+*.log
+crashdumps/
+*.dmp
+
+# 开发残留
+*.bak
+*.broken
+*.orig
+*.tmp
+_gif/
+diag.txt
+
+# 本地配置（含设备与路径信息）
+config.ini

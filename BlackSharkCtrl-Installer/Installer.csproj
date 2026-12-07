@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net7.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms><!-- FolderBrowserDialog -->
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <AssemblyName>BlackSharkCtrl.Setup</AssemblyName>
+    <RootNamespace>BlackSharkCtrl.Installer</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <Version>1.0.0</Version>
+    <Authors>Fo-Rimuru</Authors>
+    <Product>黑鲨 BRB02 散热控制台</Product>
+    <Copyright>Copyright © 2026 Fo-Rimuru</Copyright>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- 主程序 payload：构建脚本先生成 payload.zip 再编译本工程 -->
+    <EmbeddedResource Include="payload.zip" Condition="Exists('payload.zip')">
+      <LogicalName>payload.zip</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
+</Project>
