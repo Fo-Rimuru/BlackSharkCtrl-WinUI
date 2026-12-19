@@ -48,10 +48,22 @@ if (Test-Path $src) { Move-Item $src $dst -Force }
 
 Write-Host '==> 4/4 签名' -ForegroundColor Cyan
 if ($SkipSign -or -not $env:BSX_SIGN_CERT) {
-    Write-Host '（跳过签名：未提供证书。发布前执行：signtool sign /fd sha256 /tr http://timestamp.digicert.com /td sha256 /a <安装包.exe>）' -ForegroundColor Yellow
+    Write-Host '（跳过签名：未提供证书。可通过环境变量 BSX_SIGN_CERT（PFX 路径）/BSX_SIGN_PASS 提供证书）' -ForegroundColor Yellow
 } else {
-    & signtool sign /fd sha256 /tr http://timestamp.digicert.com /td sha256 /f $env:BSX_SIGN_CERT /p $env:BSX_SIGN_PASS $dst
-    if ($LASTEXITCODE -ne 0) { throw '签名失败' }
+    $st = Get-Command signtool.exe -ErrorAction SilentlyContinue
+    if ($st) {
+        & signtool sign /fd sha256 /tr http://timestamp.digicert.com /td sha256 /f $env:BSX_SIGN_CERT /p $env:BSX_SIGN_PASS $dst
+        if ($LASTEXITCODE -ne 0) { throw '签名失败' }
+    } else {
+        # 没装 Windows SDK（无 signtool）时用 PowerShell 内建的 Authenticode 签名
+        $sp = ConvertTo-SecureString -String $env:BSX_SIGN_PASS -AsPlainText -Force
+        $cert = Import-PfxCertificate -FilePath $env:BSX_SIGN_CERT -CertStoreLocation Cert:\CurrentUser\My -Password $sp
+        if ($cert -is [array]) { $cert = $cert[0] }
+        $r = Set-AuthenticodeSignature -FilePath $dst -Certificate $cert -TimestampServer 'http://timestamp.digicert.com'
+        # UnknownError = 证书链未受信任（自签名证书在未信任机器上的正常现象），只要签名写入了就算成功
+        if ($r.Status -notin @('Valid', 'UnknownError')) { throw ('签名失败: ' + $r.Status + ' ' + $r.StatusMessage) }
+        Write-Host ('signed: ' + $r.SignerCertificate.Subject + ' (' + $r.Status + ')') -ForegroundColor Green
+    }
 }
 
 Get-Item $dst | Select-Object Name, @{ n = 'SizeMB'; e = { [math]::Round($_.Length / 1MB, 1) } } | Format-Table -AutoSize

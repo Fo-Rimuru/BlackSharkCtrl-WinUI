@@ -16,16 +16,32 @@ jobs:
 
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '7.0.x'
+          dotnet-version: '8.0.x'
+
+      - name: Prepare signing cert
+        shell: pwsh
+        env:
+          BSX_SIGN_CERT_B64: ${{ secrets.BSX_SIGN_CERT }}
+        run: |
+          if ($env:BSX_SIGN_CERT_B64) {
+            $pfx = Join-Path $env:RUNNER_TEMP 'codesign.pfx'
+            [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:BSX_SIGN_CERT_B64))
+            "BSX_SIGN_CERT=$pfx" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+            Write-Host 'signing cert ready'
+          } else {
+            Write-Host 'no signing cert secret -> unsigned build'
+          }
 
       - name: Build installer
         shell: pwsh
+        env:
+          BSX_SIGN_PASS: ${{ secrets.BSX_SIGN_PASS }}
         run: |
           $v = $env:GITHUB_REF_NAME -replace '^v', ''
           if ([string]::IsNullOrWhiteSpace($v)) { $v = '1.0.0' }
           Write-Host "version=$v"
           cd BlackSharkCtrl-Installer
-          ./build-installer.ps1 -Version $v -SkipSign
+          ./build-installer.ps1 -Version $v
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4

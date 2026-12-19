@@ -23,7 +23,7 @@
 - Windows 10 1809（17763）或更高，**x64**
 - 读取 CPU/GPU 温度需要**管理员权限**（内核驱动）；程序清单为 `requireAdministrator`，双击会弹一次 UAC
 - 运行不需要预装 .NET / Windows App Runtime（self-contained 发布）
-- 从源码构建需要 **.NET SDK 7.0+**
+- 从源码构建需要 **.NET SDK 8.0+**
 
 ## 安装
 
@@ -39,7 +39,7 @@ cd BlackSharkCtrl-WinUI
 dotnet build BlackSharkCtrl.WinUI.csproj -c Debug
 ```
 
-产物：`bin\x64\Debug\net7.0-windows10.0.19041.0\win-x64\BlackSharkCtrl.WinUI.exe`
+产物：`bin\x64\Debug\net8.0-windows10.0.19041.0\win-x64\BlackSharkCtrl.WinUI.exe`
 
 > 输出路径带 `x64` 与 `win-x64` 两层：Windows App SDK 的 self-contained 模式不接受 AnyCPU，csproj 固定了 `Platform=x64` + `RuntimeIdentifier=win-x64`。
 

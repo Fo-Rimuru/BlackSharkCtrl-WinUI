@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Microsoft.UI;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -30,6 +31,17 @@ namespace BlackShark
         static readonly Color CTemp = Color.FromArgb(255, 0xFF, 0x9F, 0x0A);
         static readonly Color CTarget = Color.FromArgb(255, 0x64, 0x9B, 0xFF);
 
+        // 颜色→画刷缓存：重绘不再新建 SolidColorBrush（减少 WinRT 对象创建频率，也避开 .NET7 FromAbi 崩溃路径）
+        static readonly Dictionary<uint, SolidColorBrush> _brushCache = new Dictionary<uint, SolidColorBrush>();
+
+        static SolidColorBrush BrushFor(Color c)
+        {
+            uint key = ((uint)c.A << 24) | ((uint)c.R << 16) | ((uint)c.G << 8) | c.B;
+            if (_brushCache.TryGetValue(key, out SolidColorBrush hit)) return hit;
+            SolidColorBrush b = new SolidColorBrush(c);
+            _brushCache[key] = b;
+            return b;
+        }
         readonly FontFamily _font = new FontFamily("Consolas, Microsoft YaHei UI");
 
         public CurveView()
@@ -219,7 +231,7 @@ namespace BlackShark
             // 曲线下方半透明填充
             var poly = new Polygon
             {
-                Fill = new SolidColorBrush(CFill),
+                Fill = BrushFor(CFill),
                 Points = new PointCollection()
             };
             poly.Points.Add(new Point(xs[0], bottom));
@@ -230,7 +242,7 @@ namespace BlackShark
             // 曲线本体
             var line = new Polyline
             {
-                Stroke = new SolidColorBrush(CLine),
+                Stroke = BrushFor(CLine),
                 StrokeThickness = 2.4,
                 StrokeLineJoin = PenLineJoin.Round,
                 Points = new PointCollection()
@@ -245,8 +257,8 @@ namespace BlackShark
                 {
                     Width = 9,
                     Height = 9,
-                    Fill = new SolidColorBrush(Colors.White),
-                    Stroke = new SolidColorBrush(CLine),
+                    Fill = BrushFor(Colors.White),
+                    Stroke = BrushFor(CLine),
                     StrokeThickness = 2
                 };
                 Canvas.SetLeft(dot, xs[i] - 4.5);
@@ -268,7 +280,7 @@ namespace BlackShark
                 var vline = new Line
                 {
                     X1 = tx, Y1 = PadT, X2 = tx, Y2 = bottom,
-                    Stroke = new SolidColorBrush(CTemp),
+                    Stroke = BrushFor(CTemp),
                     StrokeThickness = 1.4,
                     StrokeDashArray = new DoubleCollection { 4, 3 }
                 };
@@ -278,7 +290,7 @@ namespace BlackShark
                 {
                     Width = 8,
                     Height = 8,
-                    Fill = new SolidColorBrush(CTemp)
+                    Fill = BrushFor(CTemp)
                 };
                 Canvas.SetLeft(marker, tx - 4);
                 Canvas.SetTop(marker, PadT - 4);
@@ -297,7 +309,7 @@ namespace BlackShark
                 var hline = new Line
                 {
                     X1 = PadL, Y1 = ty, X2 = right, Y2 = ty,
-                    Stroke = new SolidColorBrush(Color.FromArgb(150, 0x64, 0x9B, 0xFF)),
+                    Stroke = BrushFor(Color.FromArgb(150, 0x64, 0x9B, 0xFF)),
                     StrokeThickness = 1.2,
                     StrokeDashArray = new DoubleCollection { 2, 4 }
                 };
@@ -316,7 +328,7 @@ namespace BlackShark
             Plot.Children.Add(new Line
             {
                 X1 = x1, Y1 = y1, X2 = x2, Y2 = y2,
-                Stroke = new SolidColorBrush(c),
+                Stroke = BrushFor(c),
                 StrokeThickness = thickness
             });
         }
@@ -329,7 +341,7 @@ namespace BlackShark
                 Text = text,
                 FontSize = size,
                 FontFamily = _font,
-                Foreground = new SolidColorBrush(c),
+                Foreground = BrushFor(c),
                 IsHitTestVisible = false
             };
             Plot.Children.Add(tb);
